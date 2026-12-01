@@ -53,7 +53,7 @@ int main(void)
   analog_init();
 
  // encoder_init();
- // if (encoder_init() != 0)                             { g_fail = 6; error_handler(); }
+ if (encoder_init() != 0)                             { g_fail = 6; error_handler(); }
  
   gamepad_report_t last_report = {0};
   uint32_t next_tick = 0;
@@ -83,7 +83,7 @@ int main(void)
       now.ry     = (uint8_t)gamepad_map(raw[AN_POT0], 0, 4095, 0, 255);
       now.rz     = (uint8_t)gamepad_map(raw[AN_POT1], 0, 4095, 0, 255);
       now.slider = (uint8_t)gamepad_map(raw[AN_POT2], 0, 4095, 0, 255);
-      now.buttons = buttons_debounced(); //| encoder_button_bits();
+      now.buttons = (buttons_debounced() & 0x3F) | encoder_button_bits();
                  
 
       volatile UINT g_send_status;   

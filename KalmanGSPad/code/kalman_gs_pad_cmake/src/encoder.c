@@ -2,7 +2,11 @@
 #include "mx_tim1.h"
 
 #ifndef ENCODER_COUNTS_PER_CLICK
-#define ENCODER_COUNTS_PER_CLICK  4   
+#define ENCODER_COUNTS_PER_CLICK  4  
+
+#define PULSE_ON_REPORTS   10U   /* 10 x 5 ms = 50 ms pressed  */
+#define PULSE_OFF_REPORTS   6U   /* 6 x 5 ms  = 30 ms released */
+
 #endif
 
 static hal_tim_handle_t *htim;
@@ -11,6 +15,7 @@ static int16_t  enc_remainder = 0;
 
 static uint16_t read_counter(void)
 {
+  if (htim == NULL) { return last_cnt; }
   return (uint16_t)HAL_TIM_GetCounter(htim);
 }
 
@@ -49,11 +54,16 @@ static void pulse_add(pulse_t *p, uint16_t n)
   p->pending = (total > 20U) ? 20U : (uint8_t)total;      
 }
 
-static uint8_t pulse_step(pulse_t *p)        
+static uint8_t pulse_step(pulse_t *p)
 {
   if ((p->phase == 0) && (p->pending > 0)) { p->pending--; p->phase = 1; }
-  uint8_t pressed = (p->phase >= 1) && (p->phase <= 3);
-  if (p->phase != 0) { p->phase = (p->phase >= 6) ? 0 : (uint8_t)(p->phase + 1); }
+
+  uint8_t pressed = (p->phase >= 1) && (p->phase <= PULSE_ON_REPORTS);
+
+  if (p->phase != 0)
+  {
+    p->phase = (p->phase >= (PULSE_ON_REPORTS + PULSE_OFF_REPORTS)) ? 0 : (uint8_t)(p->phase + 1);
+  }
   return pressed;
 }
 
@@ -64,7 +74,7 @@ uint16_t encoder_button_bits(void)
   else if (clicks < 0) { pulse_add(&pulse_ccw, (uint16_t)(-clicks)); }
 
   uint16_t bits = 0;
-  if (pulse_step(&pulse_cw))  { bits |= 1u << 8; }
-  if (pulse_step(&pulse_ccw)) { bits |= 1u << 9; }
+  if (pulse_step(&pulse_cw))  { bits |= 1u << 6; }
+  if (pulse_step(&pulse_ccw)) { bits |= 1u << 7; }
   return bits;
 }
