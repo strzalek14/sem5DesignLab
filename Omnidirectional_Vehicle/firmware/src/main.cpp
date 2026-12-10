@@ -1,54 +1,65 @@
-//***************************
-//TEMPORARY MAIN FOR TESTING
-//***************************
-
 #include <Arduino.h>
-#include "TB6612Motor.hpp"
+#include "config.hpp"
+#include "MecanumRover.hpp"
+#include "Motor.hpp"
+#include "VelocityVector.hpp"
 
-constexpr uint8_t PIN_STBY = 33;
+namespace cfg = dt::config;
 
+namespace {
 
-TB6612Motor motorFL(23, 21, 22, false); // Front-Left
-TB6612Motor motorRL(5, 19, 18, false); // Rear-Left
-TB6612Motor motorFR(17, 4, 16, true); // Front-Right
-TB6612Motor motorRR(25, 27, 26, true); // Rear-Right
+constexpr float TEST_SPEED = 0.4f;
+constexpr unsigned long MOVE_TIME_MS = 1500;
+constexpr unsigned long PAUSE_TIME_MS = 1000;
 
-// temporary function for testing
-void testMotor(Motor& motor, const char* name) {
-    Serial.print("Test: ");
-    Serial.println(name);
+} // namespace
 
-    motor.setSpeed(0.5f); // 50% power
-    delay(2000);
-    motor.stop();
-    delay(1000);
+dt::MecanumRover rover(
+    dt::Motor(cfg::PIN_PWM_FL, cfg::PIN_IN1_FL, cfg::PIN_IN2_FL, cfg::INV_FL),
+    dt::Motor(cfg::PIN_PWM_FR, cfg::PIN_IN1_FR, cfg::PIN_IN2_FR, cfg::INV_FR),
+    dt::Motor(cfg::PIN_PWM_RL, cfg::PIN_IN1_RL, cfg::PIN_IN2_RL, cfg::INV_RL),
+    dt::Motor(cfg::PIN_PWM_RR, cfg::PIN_IN1_RR, cfg::PIN_IN2_RR, cfg::INV_RR),
+    cfg::PIN_STBY
+);
+
+void run_test_step(const char* label, const dt::VelocityVector& cmd, bool use_brake) {
+    Serial.println(label);
+
+    if (!rover.drive(cmd)) {
+        Serial.println("Blad: wartosc predkosci poza zakresem!");
+        rover.brake();
+        return;
+    }
+
+    delay(MOVE_TIME_MS);
+
+    if (use_brake) {
+        Serial.println("  -> brake()");
+        rover.brake();
+    } else {
+        Serial.println("  -> coast()");
+        rover.coast();
+    }
+
+    delay(PAUSE_TIME_MS);
 }
 
 void setup() {
     Serial.begin(115200);
+    rover.begin();
 
-    pinMode(PIN_STBY, OUTPUT);
-    digitalWrite(PIN_STBY, LOW);
-
-    motorFL.begin();
-    motorFR.begin();
-    motorRL.begin();
-    motorRR.begin();
-
-    Serial.println("Test starts in 2 seconds...");
+    Serial.println("Start testu napedu za 2 s...");
     delay(2000);
-
-    digitalWrite(PIN_STBY, HIGH);
-
-    testMotor(motorFL, "Front-Left");
-    testMotor(motorRL, "Right-Left");
-    testMotor(motorFR, "Front-Right");
-    testMotor(motorRR, "Rear-Right");
-
-    digitalWrite(PIN_STBY, LOW);
-    Serial.println("Test compledted.");
 }
 
 void loop() {
-    
+    run_test_step("1. Przod (+vx)", dt::VelocityVector(TEST_SPEED, 0.0f, 0.0f), false);
+    run_test_step("2. Tyl (-vx)", dt::VelocityVector(-TEST_SPEED, 0.0f, 0.0f), false);
+    run_test_step("3. Bok w lewo (+vy)", dt::VelocityVector(0.0f, TEST_SPEED, 0.0f), false);
+    run_test_step("4. Bok w prawo (-vy) + brake", dt::VelocityVector(0.0f, -TEST_SPEED, 0.0f), true);
+    run_test_step("5. Obrot w lewo (+wz) + brake", dt::VelocityVector(0.0f, 0.0f, TEST_SPEED), true);
+    run_test_step("6. Skos przod-lewo (+vx, +vy)", dt::VelocityVector(TEST_SPEED, TEST_SPEED, 0.0f), true);
+
+    Serial.println("=== Koniec cyklu, pauza 3 s ===");
+    delay(3000);
 }
