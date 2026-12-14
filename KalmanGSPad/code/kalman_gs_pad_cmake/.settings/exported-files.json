@@ -1,7 +1,7 @@
 {
   "disclaimer": "Do not modify this file as it is used by STM32CubeMX2 to determine what and how to update your project with new configuration",
   "version": "1.0.0",
-  "timestamp": "2026-11-18T01:09:26.765Z",
+  "timestamp": "2026-12-08T16:57:59.640Z",
   "files": [
     {
       "fileGroup": "project_file",
@@ -247,7 +247,7 @@
       "fileGroup": "generated",
       "checksum": {
         "algo": "sha256",
-        "digest": "8ddd486a1ebe9f0551e64b89864f3b5f316de8e921e64d566860cf66b07669ed"
+        "digest": "99dfc232cf73095f89b6ce992ecf57de2f22be846b710303f3620e189c2088c6"
       },
       "file": "generated/hal/mx_gpio_default.c"
     },

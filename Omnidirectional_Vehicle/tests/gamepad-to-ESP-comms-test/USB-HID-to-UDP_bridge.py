@@ -24,8 +24,8 @@ try:
         pygame.event.pump()  # Axis state refresh
 
         # Axis index (0, 1, 2) - check mapping against controller!!!
-        vx = -joy.get_axis(1)  # Left stick - Y-axis
-        vy = joy.get_axis(0)  # Left stick - X-axis
+        vx = -joy.get_axis(0)  # Left stick - Y-axis
+        vy = joy.get_axis(1)  # Left stick - X-axis
         wz = joy.get_axis(2)  # Right stick - Rotation axis
 
         # Pack 3 floats (little-endian '<fff' - matches ESP32)

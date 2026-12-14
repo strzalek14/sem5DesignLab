@@ -56,27 +56,16 @@ system_status_t mx_gpio_default_init(void)
   /*
     GPIO pin labels :
     PB4   ---------> INC_BUTTON
+    PB10  ---------> ONOFF_NOINPUT
     PB12  ---------> BUTTON_0
     PB13  ---------> BUTTON_1
     PB14  ---------> BUTTON_2
     PB15  ---------> BUTTON_3
     */
-  /* Configure PB4, PB12, PB13, PB14, PB15 GPIO pins in input mode */
+  /* Configure PB4, PB10, PB12, PB13, PB14, PB15 GPIO pins in input mode */
   gpio_config.mode            = HAL_GPIO_MODE_INPUT;
   gpio_config.pull            = HAL_GPIO_PULL_UP;
-  if (HAL_GPIO_Init(HAL_GPIOB, INC_BUTTON_PIN | BUTTON_0_PIN | BUTTON_1_PIN | BUTTON_2_PIN | BUTTON_3_PIN, &gpio_config) != HAL_OK)
-  {
-    return SYSTEM_PERIPHERAL_ERROR;
-  }
-
-  /*
-    GPIO pin labels :
-    PB10  ---------> ONOFF_NOINPUT
-    */
-  /* Configure PB10 GPIO pin in input mode */
-  gpio_config.mode            = HAL_GPIO_MODE_INPUT;
-  gpio_config.pull            = HAL_GPIO_PULL_NO;
-  if (HAL_GPIO_Init(ONOFF_NOINPUT_PORT, ONOFF_NOINPUT_PIN, &gpio_config) != HAL_OK)
+  if (HAL_GPIO_Init(HAL_GPIOB, INC_BUTTON_PIN | ONOFF_NOINPUT_PIN | BUTTON_0_PIN | BUTTON_1_PIN | BUTTON_2_PIN | BUTTON_3_PIN, &gpio_config) != HAL_OK)
   {
     return SYSTEM_PERIPHERAL_ERROR;
   }
@@ -86,10 +75,13 @@ system_status_t mx_gpio_default_init(void)
   /* Initialize the EXTI for line 10 */
   HAL_EXTI_Init(&hEXTI10, HAL_EXTI_LINE_10);
 
-  /* Set the trigger as RISING for the GPIOB */
-  exti_config.trigger   = HAL_EXTI_TRIGGER_RISING;
+  /* Set the trigger as FALLING for the GPIOB */
+  exti_config.trigger   = HAL_EXTI_TRIGGER_FALLING;
   exti_config.gpio_port = HAL_EXTI_GPIOB;
   HAL_EXTI_SetConfig(&hEXTI10, &exti_config);
+
+  /* Enable the INTERRUPT mode */
+  HAL_EXTI_Enable(&hEXTI10, HAL_EXTI_MODE_INTERRUPT);
 
   /* Set line 10 Interrupt priority */
   HAL_CORTEX_NVIC_SetPriority(EXTI10_IRQn, HAL_CORTEX_NVIC_PREEMP_PRIORITY_0, HAL_CORTEX_NVIC_SUB_PRIORITY_0);
