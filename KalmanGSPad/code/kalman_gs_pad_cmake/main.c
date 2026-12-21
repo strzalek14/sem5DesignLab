@@ -16,6 +16,7 @@
   */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "analog.h"
 
 /* Private typedef -----------------------------------------------------------*/
 
@@ -80,7 +81,7 @@ int main(void)
   if (HAL_PCD_GetState(pcd) != HAL_PCD_STATE_ACTIVE)  { g_fail = 4; error_handler(); }
   if (HAL_PCD_DeviceConnect(pcd) != HAL_OK)           { g_fail = 5; error_handler(); }
   
-  analog_init();
+  Analog_Init();
 
  // encoder_init();
   if (encoder_init() != 0)                            { g_fail = 6; error_handler(); }
@@ -104,7 +105,7 @@ int main(void)
 
       now.report_id = 1;
 
-      analog_read_all(raw);
+      Analog_Read_All(raw);
 
       now.x      = (int8_t)gamepad_map(raw[AN_G1_X], 120, 3980, 127, -127);
       now.y      = (int8_t)gamepad_map(raw[AN_G1_Y], 120, 3980, 127, -127);

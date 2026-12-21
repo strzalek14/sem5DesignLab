@@ -13,7 +13,8 @@ typedef enum {
     AN_COUNT    /* = 7 */
 } analog_ch_t;
 
-void analog_read_all(uint16_t raw[AN_COUNT]);
-int analog_init(void);
+void Analog_DMA_Complete(void);
+void Analog_Read_All(uint16_t raw[AN_COUNT]);
+int Analog_Init(void);
 
 #endif
